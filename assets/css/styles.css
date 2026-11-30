@@ -1140,3 +1140,11 @@ body.bloqueado .fr-dock,body.bloqueado .fr-burbuja{opacity:0;pointer-events:none
 }
 .hero-v2{display:block!important}
 .hero-v2 .wrap{width:100%}
+
+/* pago directo por Bizum (piezas en stock) */
+.pago-directo{margin:14px 0 18px;padding:16px 18px;border-radius:16px;background:var(--rubor);border:1.5px dashed var(--peonia)}
+.pago-directo p{margin:.3em 0 .8em;font-size:.95rem}
+.pago-directo dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;align-items:center}
+.pago-directo dt{color:var(--tinta-suave);font-size:.85rem}.pago-directo dd{margin:0;font-size:1.05rem}
+.pago-directo small{display:block;margin-top:10px;color:var(--tinta-suave)}
+.copiar-ref{margin-left:6px;border:1.5px solid var(--peonia);background:#fff;color:var(--peonia-osc);border-radius:20px;padding:3px 12px;font:700 .78rem var(--f-body);cursor:pointer}

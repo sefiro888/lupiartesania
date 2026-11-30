@@ -11,6 +11,8 @@
 const LUPI = {
   marca: "Lupiartesanía",
   whatsapp: "34661375111",            // sin + ni espacios
+  bizum: "661375111",                 // número de Bizum de Lupe, sin espacios
+  pagoDirecto: true,                  // piezas "disponible" → se paga por Bizum al momento (false = todo bajo confirmación)
   email: "pedidos@lupiartesania.es",  // ← CAMBIAR por su correo real
   // Si se crea una cuenta gratuita en formspree.io o web3forms.com,
   // pega aquí la URL y los pedidos llegarán además a su correo automáticamente.
