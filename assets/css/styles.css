@@ -1148,3 +1148,8 @@ body.bloqueado .fr-dock,body.bloqueado .fr-burbuja{opacity:0;pointer-events:none
 .pago-directo dt{color:var(--tinta-suave);font-size:.85rem}.pago-directo dd{margin:0;font-size:1.05rem}
 .pago-directo small{display:block;margin-top:10px;color:var(--tinta-suave)}
 .copiar-ref{margin-left:6px;border:1.5px solid var(--peonia);background:#fff;color:var(--peonia-osc);border-radius:20px;padding:3px 12px;font:700 .78rem var(--f-body);cursor:pointer}
+.pago-directo .pd-aviso{color:var(--tinta);font-size:.85rem;line-height:1.45}.pago-directo .pd-aviso a{color:var(--peonia-osc);text-decoration:underline}
+.aviso-pendiente{position:fixed;left:50%;bottom:20px;z-index:95;width:min(520px,calc(100% - 28px));display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 16px;border-radius:18px;background:#fff;box-shadow:var(--sombra-alta);border:1.5px solid var(--peonia);transform:translate(-50%,30px);opacity:0;transition:.45s var(--ease)}
+.aviso-pendiente.ver{transform:translate(-50%,0);opacity:1}
+.aviso-pendiente b{display:block;font-size:.92rem}.aviso-pendiente span{font-size:.84rem;color:var(--tinta-suave)}
+.ap-bt{display:flex;gap:8px;align-items:center}.ap-bt>button:not(.btn){border:0;background:none;color:var(--tinta-suave);font:600 .82rem var(--f-body);text-decoration:underline;cursor:pointer}

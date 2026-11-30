@@ -501,6 +501,7 @@
   function pResumen() {
     const { p, cantidad, opciones, cliente: c, ref } = st, envio = c.entrega === "envio" ? LUPI.envioDesde : 0;
     const directo = !!LUPI.pagoDirecto && p.estado === "disponible" && c.pago === "Bizum";
+    if (directo) store.set("lupi-pendiente", JSON.stringify({ id: p.id, cantidad, opciones, perso: st.perso, cliente: c, ref, t: Date.now() }));
     $(".modal-info", modal).innerHTML = `${barra(3)}<span class="etiqueta">Paso 3 de 3 · Enviar pedido</span><h2 style="font-size:1.9rem">Revisa y envía</h2>
       <div class="resumen"><dl><dt>Referencia</dt><dd><span class="ref-pedido">${ref}</span></dd><dt>Pieza</dt><dd>${esc(p.nombre)}${cantidad > 1 ? ` × ${cantidad}` : ""}</dd>
         ${Object.entries(opciones).map(([k, v]) => `<dt>${ETQ[k] || k}</dt><dd>${esc(v)}</dd>`).join("")}${st.perso ? `<dt>Detalles</dt><dd>${esc(st.perso)}</dd>` : ""}
@@ -508,13 +509,14 @@
         <div class="total"><span>${directo ? "A pagar ahora" : "Total orientativo"}${envio ? ` <small style="color:var(--tinta-suave)">(${directo ? "envío aparte, desde" : "envío desde"} ${eur(envio)})</small>` : ""}</span><strong>${eur(directo ? p.precio * cantidad : p.precio * cantidad + envio)}</strong></div></div>
       ${directo ? `<div class="pago-directo"><span class="etiqueta">Pago directo por Bizum</span><p>Esta pieza está <b>lista para enviar</b>. Haz el Bizum y avisa a Lupe:</p>
         <dl><dt>Bizum al</dt><dd><b>${LUPI.bizum.replace(/(\d{3})(\d{2})(\d{2})(\d{2})/, "$1 $2 $3 $4")}</b></dd><dt>Importe</dt><dd><b>${eur(p.precio * cantidad)}</b></dd><dt>Concepto</dt><dd><span class="ref-pedido">${ref}</span> <button type="button" class="copiar-ref" id="copiar-ref">Copiar</button></dd></dl>
-        ${envio ? `<small>El envío no está incluido: Lupe te confirma su coste por WhatsApp.</small>` : ""}</div>` : `<p class="nota-form" style="margin:14px 0 18px">Todavía <b>no pagas nada</b>. Lupe revisa tu pedido y te confirma el total exacto y los datos para el Bizum.</p>`}
+        ${envio ? `<small>El envío no está incluido: Lupe te confirma su coste por WhatsApp.</small>` : ""}
+        <small class="pd-aviso">📲 Haz el Bizum y <b>vuelve aquí</b> para pulsar el botón verde. Si te pierdes o cierras esta página, tu pedido queda guardado en este móvil, o escribe a <a href="${waLink(`¡Hola, Lupe! He hecho un Bizum con la referencia ${ref}`)}" target="_blank" rel="noopener">Lupe por WhatsApp</a> con tu referencia.</small></div>` : `<p class="nota-form" style="margin:14px 0 18px">Todavía <b>no pagas nada</b>. Lupe revisa tu pedido y te confirma el total exacto y los datos para el Bizum.</p>`}
       <a class="btn btn-wa btn-full" id="enviar-wa" target="_blank" rel="noopener" href="${waLink(texto(directo))}">${ico("wa")} ${directo ? "Ya he pagado · avisar a Lupe" : "Enviar pedido por WhatsApp"}</a>
       <a class="btn btn-borde btn-full btn-sm" style="margin-top:10px" id="enviar-mail" href="${mailto(`Pedido ${ref} · ${p.nombre}`, texto(directo).replace(/\*/g, ""))}">${ico("mail")} Prefiero enviarlo por email</a>
       <button class="btn btn-borde btn-full btn-sm" style="margin-top:10px" type="button" id="volver">← Modificar datos</button>`;
     $("#volver").onclick = pDatos;
     const cr = $("#copiar-ref"); if (cr) cr.onclick = () => { navigator.clipboard?.writeText(ref); cr.textContent = "¡Copiado!"; };
-    const fin = (canal) => { enviarCorreo(`Pedido ${ref} · ${p.nombre}`, texto(directo).replace(/\*/g, ""), { ref, canal, ...c }); setTimeout(() => pExito(canal), 400); };
+    const fin = (canal) => { quitarPendiente(); enviarCorreo(`Pedido ${ref} · ${p.nombre}`, texto(directo).replace(/\*/g, ""), { ref, canal, ...c }); setTimeout(() => pExito(canal), 400); };
     $("#enviar-wa").addEventListener("click", () => fin("WhatsApp")); $("#enviar-mail").addEventListener("click", () => fin("email"));
   }
   function pExito(canal) {
@@ -540,6 +542,18 @@
     const a = e.target.closest("[data-abrir]"); if (a) { e.preventDefault(); abrir(a.dataset.abrir); return; }
     const b = e.target.closest("[data-pedir]"); if (b) { e.preventDefault(); abrir(b.dataset.pedir, true); }
   });
+  /* pedido pendiente de pago: se recupera si la clienta sale a hacer el Bizum */
+  const quitarPendiente = () => { try { localStorage.removeItem("lupi-pendiente"); } catch {} };
+  const pendiente = () => { try { const d = JSON.parse(store.get("lupi-pendiente") || "null"); return d && prodDe(d.id) && Date.now() - d.t < 48 * 36e5 ? d : null; } catch { return null; } };
+  const avisoPendiente = () => {
+    const d = pendiente(); if (!d || document.querySelector(".aviso-pendiente")) return;
+    const el = document.createElement("div"); el.className = "aviso-pendiente";
+    el.innerHTML = `<div><b>Tienes un pedido pendiente de pago</b><span>${esc(prodDe(d.id).nombre)} · <span class="ref-pedido">${esc(d.ref)}</span></span></div><div class="ap-bt"><button type="button" class="btn btn-primario btn-sm" id="ap-seguir">Continuar</button><button type="button" id="ap-quitar" aria-label="Descartar pedido">Descartar</button></div>`;
+    document.body.append(el); requestAnimationFrame(() => el.classList.add("ver"));
+    $("#ap-quitar").onclick = () => { quitarPendiente(); el.remove(); };
+    $("#ap-seguir").onclick = () => { el.remove(); abrir(d.id); Object.assign(st, { cantidad: d.cantidad, opciones: d.opciones, perso: d.perso, cliente: d.cliente, ref: d.ref }); pResumen(); };
+  };
+  if (!/^#p=/.test(location.hash)) setTimeout(avisoPendiente, introOn ? 3200 : 900);
   const m = location.hash.match(/^#p=([\w-]+)/); if (m) setTimeout(() => abrir(m[1]), introOn ? 2700 : 300);
 
   /* ---------------- encargo a medida ---------------- */
