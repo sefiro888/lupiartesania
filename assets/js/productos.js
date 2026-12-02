@@ -19,7 +19,7 @@ const LUPI = {
   formEndpoint: "",
   instagram: "https://www.instagram.com/lupi_artesania/",
   ciudad: "Cádiz",
-  envioDesde: 5.5,                    // coste orientativo de envío península
+  envioFijo: 5,                       // coste fijo de envío (€) para cualquier destino; recogida en Cádiz = 0
 };
 
 const CATEGORIAS = [
@@ -115,7 +115,7 @@ const PRODUCTOS = [
   { id: "canastilla", nombre: "Canastilla de bebé a tu gusto", cat: "bebe", precio: 55, estado: "pedido", plazo: "2-3 semanas",
     imgs: ["canastilla-koala", "canastilla-safari", "canastilla-arcoiris", "canastilla-menta", "canastilla-rosa", "canastilla-azul", "canastilla-dino", "canastilla-erizo"],
     desc: "Cambiador impermeable, guarda pañales y toallitas, chupetero, guarda pipo y muñeco para la cuna. Con virgen, con muñeco, sin nada… las piezas que quieras y necesites: me adapto a vuestro presupuesto.",
-    detalles: ["Telas de algodón y piqué", "Puede personalizarse con nombre", "Se adapta al presupuesto"],
+    detalles: ["Telas de algodón y piqué", "Se adapta al presupuesto"],
     opciones: { tela: ["Koala","Safari","Arcoíris","Menta","Rosa","Estrellas","Otra (dímelo)"], piezas: ["Completa con muñeco de cuna","Completa con virgencita","Sin muñeco","Solo algunas piezas (dímelo)"] }, destacado: true, personalizable: true },
   { id: "cesta-regalo", nombre: "Cesta regalo para recién nacido", cat: "bebe", precio: 70, estado: "pedido", plazo: "2-3 semanas",
     imgs: ["canastilla-cesta", "canastilla-cesta-2"],
@@ -267,9 +267,9 @@ const PRODUCTOS = [
     detalles: ["32 × 27 cm", "Cierre de imán", "Forrada"], opciones: { tela: ["Princesas", "Lunares rojos", "Otra (dímelo)"] } },
 
   /* ---------- AMIGURUMIS ---------- */
-  { id: "perro-nombre", nombre: "Perrito con su nombre", cat: "amigurumis", precio: 35, estado: "pedido", plazo: "2-3 semanas",
-    imgs: ["perro-nombre", "perro-nombre-2", "perro-nombre-3"], desc: "¡Un regalo original para un niño o una niña, con su nombre! Seguro que será su muñeco de cabecera. En el color que quieras.",
-    detalles: ["Nombre bordado", "Colores a elegir"], opciones: { color: ["Beige", "Azul", "Rosa", "Verde", "Amarillo", "Marrón chocolate"] }, personalizable: true },
+  { id: "perro-nombre", nombre: "Perrito amigurumi", cat: "amigurumis", precio: 35, estado: "pedido", plazo: "2-3 semanas",
+    imgs: ["perro-nombre", "perro-nombre-2", "perro-nombre-3"], desc: "¡Un regalo original para un niño o una niña! Seguro que será su muñeco de cabecera. En el color que quieras.",
+    detalles: ["Colores a elegir"], opciones: { color: ["Beige", "Azul", "Rosa", "Verde", "Amarillo", "Marrón chocolate"] }, personalizable: true },
   { id: "eddy", nombre: "Eddy, el dinosaurio", cat: "amigurumis", precio: 32, estado: "pedido", plazo: "2 semanas",
     imgs: ["eddy-dino", "eddy-dino-2"], desc: "Un dinosaurio naranja simpatiquísimo para las fechas más especiales de los peques.", detalles: ["Aprox. 25 cm"], opciones: {} },
   { id: "elefante", nombre: "Elefante lila", cat: "amigurumis", precio: 35, estado: "pedido", plazo: "2 semanas",
