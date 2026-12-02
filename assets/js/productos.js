@@ -116,7 +116,7 @@ const PRODUCTOS = [
     imgs: ["canastilla-koala", "canastilla-safari", "canastilla-arcoiris", "canastilla-menta", "canastilla-rosa", "canastilla-azul", "canastilla-dino", "canastilla-erizo"],
     desc: "Cambiador impermeable, guarda pañales y toallitas, chupetero, guarda pipo y muñeco para la cuna. Con virgen, con muñeco, sin nada… las piezas que quieras y necesites: me adapto a vuestro presupuesto.",
     detalles: ["Telas de algodón y piqué", "Se adapta al presupuesto"],
-    opciones: { tela: ["Koala","Safari","Arcoíris","Menta","Rosa","Estrellas","Otra (dímelo)"], piezas: ["Completa con muñeco de cuna","Completa con virgencita","Sin muñeco","Solo algunas piezas (dímelo)"] }, destacado: true, personalizable: true },
+    opciones: {}, irA: "bebes.html#canastilla", destacado: true },  // se pide en el constructor de la página de bebés
   { id: "cesta-regalo", nombre: "Cesta regalo para recién nacido", cat: "bebe", precio: 70, estado: "pedido", plazo: "2-3 semanas",
     imgs: ["canastilla-cesta", "canastilla-cesta-2"],
     desc: "Cesta de mimbre con canastilla, mordedor pulpito y detalles para la mamá. El regalo perfecto para un baby shower.",

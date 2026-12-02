@@ -301,7 +301,7 @@
         <p class="plazo">${ico(disp ? "caja" : "reloj")}${disp ? "Sale en 24-72 h" : `Se teje para ti · ${p.plazo || "a consultar"}`}</p>
         <div class="prod-pie">
           <div class="precio"><small>desde</small>${eur(p.precio)}</div>
-          <button class="btn btn-primario btn-sm btn-lo-quiero" data-pedir="${p.id}" aria-label="Lo quiero: ${esc(p.nombre)}">Lo quiero</button>
+          <button class="btn btn-primario btn-sm btn-lo-quiero" data-pedir="${p.id}" aria-label="${p.irA ? "Armar" : "Lo quiero"}: ${esc(p.nombre)}">${p.irA ? "Arma la tuya" : "Lo quiero"}</button>
         </div>
       </div>
     </article>`;
@@ -407,15 +407,21 @@
   // constructor de canastilla (bebés)
   $$("[data-canastilla]").forEach((w) => {
     const total = $(".cesta-total strong", w), vis = $(".cesta-visual img", w), cta = $(".cta-canastilla", w);
-    let tela = $(".tela.on", w)?.dataset.t || "Koala";
+    let tela = $(".tela.on", w)?.dataset.t || "Koala", telaImg = $(".tela.on", w)?.dataset.img || "canastilla-koala", sum = 0;
     const upd = () => {
-      const sel = $$(".pieza input:checked", w), sum = sel.reduce((a, i) => a + +i.dataset.p, 0);
+      const sel = $$(".pieza input:checked", w); sum = sel.reduce((a, i) => a + +i.dataset.p, 0);
       total.textContent = eur(sum); total.classList.remove("pop"); void total.offsetWidth; total.classList.add("pop");
       $(".cesta-total small", w).textContent = `${sel.length} piezas · tela ${tela}`;
-      cta.href = waLink(["¡Hola, Lupe! 🌸", "Me gustaría esta canastilla a medida:", "", `*Tela:* ${tela}`, ...sel.map((i) => "• " + i.value), "", `Total orientativo: ${eur(sum)}`, "", "¿Me confirmas el precio y el plazo? ¡Gracias! 😊"].join("\n"));
     };
+    cta.removeAttribute("target"); cta.href = "#pedir-canastilla";
+    cta.addEventListener("click", (e) => {
+      e.preventDefault();
+      const sel = $$(".pieza input:checked", w);
+      if (!sel.length) { toast("Marca al menos una pieza"); return; }
+      window.LUPI_abrir({ id: "canastilla-medida", virtual: true, nombre: "Canastilla a medida", cat: "bebe", precio: sum, estado: "pedido", plazo: "2-3 semanas", imgs: [telaImg], desc: "", detalles: [], opciones: {}, elegidas: { tela, piezas: sel.map((i) => i.value).join(", ") } });
+    });
     $$(".pieza input", w).forEach((i) => i.addEventListener("change", upd));
-    $$(".tela", w).forEach((b) => b.addEventListener("click", () => { $$(".tela", w).forEach((x) => x.classList.toggle("on", x === b)); tela = b.dataset.t; vis.style.opacity = 0; setTimeout(() => { vis.src = img(b.dataset.img); vis.style.opacity = 1; }, 250); upd(); }));
+    $$(".tela", w).forEach((b) => b.addEventListener("click", () => { $$(".tela", w).forEach((x) => x.classList.toggle("on", x === b)); tela = b.dataset.t; telaImg = b.dataset.img; vis.style.opacity = 0; setTimeout(() => { vis.src = img(b.dataset.img); vis.style.opacity = 1; }, 250); upd(); }));
     upd();
   });
 
@@ -433,14 +439,16 @@
   };
   function cerrar() { modal.classList.remove("abierto"); bloquear(false); if (location.hash.startsWith("#p=")) history.replaceState(null, "", location.pathname + location.search); }
   function abrir(id, directo = false) {
-    const p = prodDe(id); if (!p) return; if (!modal) crearModal();
+    const p = typeof id === "object" ? id : prodDe(id); if (!p) return;
+    if (p.irA) { const [pag, h] = p.irA.split("#"); if (location.pathname.endsWith("/" + pag) && h) { document.getElementById(h)?.scrollIntoView({ behavior: "smooth", block: "start" }); history.replaceState(null, "", location.pathname + location.search + "#" + h); } else location.href = p.irA; return; }
+    if (!modal) crearModal();
     st = { p, cantidad: 1, opciones: {}, ref: refPedido() };
     history.replaceState(null, "", `${location.pathname}${location.search}#p=${p.id}`);
     const g = $(".galeria", modal);
     g.innerHTML = `<div class="galeria-principal"><img src="${img(p.imgs[0])}" alt="${esc(p.nombre)}"></div>${p.imgs.length > 1 ? `<div class="miniaturas">${p.imgs.map((n, i) => `<button class="${i ? "" : "on"}" data-i="${n}" aria-label="Foto ${i + 1}"><img src="${mini(n)}" alt="" decoding="async"></button>`).join("")}</div>` : ""}`;
     $$(".miniaturas button", g).forEach((b) => (b.onclick = () => { const im = $(".galeria-principal img", g); im.src = img(b.dataset.i); im.style.animation = "none"; void im.offsetWidth; im.style.animation = ""; $$(".miniaturas button", g).forEach((x) => x.classList.toggle("on", x === b)); }));
     modal.classList.add("abierto"); bloquear(true);
-    directo ? pOpciones() : pFicha();
+    if (p.virtual) { st.opciones = p.elegidas; pDatos(); } else directo ? pOpciones() : pFicha();
     $(".modal-caja", modal).scrollTop = 0;
   }
   window.LUPI_abrir = abrir;
@@ -490,7 +498,7 @@
     const dir = $("#bloque-dir");
     const sync = () => { const env = $('input[name="entrega"]:checked').value === "envio"; dir.style.display = env ? "" : "none"; $$("input", dir).forEach((i) => (i.required = env)); };
     $$('input[name="entrega"]').forEach((r) => (r.onchange = sync)); sync();
-    $("#volver").onclick = pOpciones;
+    $("#volver").onclick = st.p.virtual ? cerrar : pOpciones;
     $("#f-datos").onsubmit = (e) => {
       e.preventDefault(); if (!e.target.reportValidity()) return;
       st.cliente = { nombre: $("#c-nombre").value.trim(), tel: $("#c-tel").value.trim(), email: $("#c-email").value.trim(), entrega: $('input[name="entrega"]:checked').value, dir: $("#c-dir").value.trim(), cp: $("#c-cp").value.trim(), ciudad: $("#c-ciudad").value.trim(), pago: $('input[name="pago"]:checked').value };
@@ -546,12 +554,22 @@
     $("#enviar-wa").addEventListener("click", () => fin("WhatsApp")); $("#enviar-mail").addEventListener("click", () => fin("email"));
   }
   function pExito(canal) {
-    const { ref, cliente: c } = st;
+    const { ref, cliente: c, p, cantidad } = st;
+    const directo = !!LUPI.pagoDirecto && p.estado === "disponible" && c.pago === "Bizum";
+    const total = eur(p.precio * cantidad + (c.entrega === "envio" ? LUPI.envioFijo : 0));
+    const salida = c.entrega === "envio" ? "Tu pieza sale hacia tu casa en 24-72 h." : "Lupe te avisa para que la recojas en Cádiz.";
+    const pasos = directo
+      ? [`Lupe comprueba que le ha llegado tu Bizum de <strong>${total}</strong> con la referencia <span class="ref-pedido">${ref}</span> y te lo confirma por WhatsApp (normalmente esa misma tarde).`, "Con el pago confirmado, <strong>tu pedido queda en firme</strong> y ella prepara tu pieza.", salida]
+      : ["Lupe revisa tu pedido y te responde (normalmente esa misma tarde).", `Te confirma el total y te pasa los datos del <strong>${c.pago}</strong>. Pon <span class="ref-pedido">${ref}</span> en el concepto.`, `Cuando se recibe el pago, el pedido queda en firme. ${p.estado === "disponible" ? salida : "Entonces empieza a tejer tu pieza y te va enseñando cómo queda."}`];
+    const aviso = directo
+      ? `<b>⚠️ Recuerda:</b> tu pedido <b>queda en firme cuando Lupe confirme que ha recibido el Bizum</b>. Guarda la referencia por si hace falta.`
+      : `<b>⚠️ Recuerda:</b> esto es solo una orden de pedido. <b>No queda en firme hasta que se abone</b> y no se envía nada solo con la referencia.`;
     $(".modal-info", modal).innerHTML = `<div class="exito"><div class="circulo">${ico("check")}</div><span class="script" style="font-size:3rem">¡Gracias, ${esc(c.nombre.split(" ")[0])}!</span>
-      <h2 style="font-size:1.6rem;margin-top:.4em">Tu orden de pedido <span class="ref-pedido">${ref}</span> va camino de Lupe</h2>
-      <div class="aviso-firme"><b>⚠️ Recuerda:</b> esto es solo una orden de pedido. <b>No queda en firme hasta que se abone</b> y no se envía nada solo con la referencia.</div>
-      <p class="desc">Si no se abrió ${canal === "WhatsApp" ? "WhatsApp" : "tu correo"}, pulsa otra vez el botón o escríbeme directamente.</p>
-      <div class="siguiente"><div style="--k:0"><b>1</b><span>Lupe revisa tu pedido y te responde (normalmente esa misma tarde).</span></div><div style="--k:1"><b>2</b><span>Te confirma el total y te pasa los datos del <b>${c.pago}</b>. Pon <span class="ref-pedido">${ref}</span> en el concepto.</span></div><div style="--k:2"><b>3</b><span>Cuando se recibe el pago, el pedido queda en firme. ${st.p.estado === "disponible" ? "Tu pieza sale hacia tu casa en 24-72 h." : "Entonces empieza a tejer tu pieza y te va enseñando cómo queda."}</span></div></div>
+      <h2 style="font-size:1.6rem;margin-top:.4em">${directo ? "Tu aviso de pago" : "Tu orden de pedido"} <span class="ref-pedido">${ref}</span> va camino de Lupe</h2>
+      <div class="aviso-firme">${aviso}</div>
+      <p class="desc">¿No se abrió ${canal === "WhatsApp" ? "WhatsApp" : "tu correo"}? Pulsa aquí y te lo dejo escrito otra vez:</p>
+      ${canal === "WhatsApp" ? `<a class="btn btn-wa btn-full btn-sm" target="_blank" rel="noopener" href="${waLink(texto(directo))}">${ico("wa")} Abrir WhatsApp de nuevo</a>` : `<a class="btn btn-borde btn-full btn-sm" href="${mailto(`Pedido ${ref} · ${p.nombre}`, texto(directo).replace(/\*/g, ""))}">${ico("mail")} Abrir el correo de nuevo</a>`}
+      <div class="siguiente">${pasos.map((t, k) => `<div style="--k:${k}"><b>${k + 1}</b><span>${t}</span></div>`).join("")}</div>
       <button class="btn btn-primario btn-full" id="seguir">Seguir mirando</button></div>`;
     $("#seguir").onclick = cerrar; confeti();
   }
