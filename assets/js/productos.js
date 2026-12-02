@@ -19,6 +19,9 @@ const LUPI = {
   formEndpoint: "",
   instagram: "https://www.instagram.com/lupi_artesania/",
   ciudad: "Cádiz",
+  // Telas SIN STOCK (se ven en gris y no se pueden elegir; la clienta es invitada a preguntar por WhatsApp).
+  // Escribe aquí el nombre de la tela tal como sale en las opciones. Ejemplo: ["Hojas", "Safari"]
+  telasAgotadas: [],
   envioFijo: 5,                       // coste fijo de envío (€) para cualquier destino; recogida en Cádiz = 0
 };
 

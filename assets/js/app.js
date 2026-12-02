@@ -22,6 +22,8 @@
   const catDe = (id) => CATEGORIAS.find((c) => c.id === id) || {};
   const prodDe = (id) => PRODUCTOS.find((p) => p.id === id);
   const store = { get: (k, s = localStorage) => { try { return s.getItem(k); } catch { return null; } }, set: (k, v, s = localStorage) => { try { s.setItem(k, v); } catch {} } };
+  const normT = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const telaAgotada = (n) => (LUPI.telasAgotadas || []).some((t) => normT(t) === normT(n));
   const waLink = (t) => `https://wa.me/${LUPI.whatsapp}?text=${encodeURIComponent(t)}`;
   root.classList.add("has-js");
 
@@ -408,6 +410,12 @@
   $$("[data-canastilla]").forEach((w) => {
     const total = $(".cesta-total strong", w), vis = $(".cesta-visual img", w), cta = $(".cta-canastilla", w);
     let tela = $(".tela.on", w)?.dataset.t || "Koala", telaImg = $(".tela.on", w)?.dataset.img || "canastilla-koala", sum = 0;
+    const notaTela = document.createElement("p"); notaTela.className = "aviso-tela"; notaTela.hidden = true; $(".telas", w).after(notaTela);
+    $$(".tela", w).forEach((b) => { if (telaAgotada(b.dataset.t)) { b.classList.add("agotado"); b.setAttribute("aria-disabled", "true"); } });
+    if ($(".tela.on", w)?.classList.contains("agotado")) {
+      const libre = $$(".tela", w).find((b) => !b.classList.contains("agotado"));
+      if (libre) { $$(".tela", w).forEach((x) => x.classList.toggle("on", x === libre)); tela = libre.dataset.t; telaImg = libre.dataset.img; vis.src = img(libre.dataset.img); }
+    }
     const upd = () => {
       const sel = $$(".pieza input:checked", w); sum = sel.reduce((a, i) => a + +i.dataset.p, 0);
       total.textContent = eur(sum); total.classList.remove("pop"); void total.offsetWidth; total.classList.add("pop");
@@ -421,7 +429,7 @@
       window.LUPI_abrir({ id: "canastilla-medida", virtual: true, nombre: "Canastilla a medida", cat: "bebe", precio: sum, estado: "pedido", plazo: "2-3 semanas", imgs: [telaImg], desc: "", detalles: [], opciones: {}, elegidas: { tela, piezas: sel.map((i) => i.value).join(", ") } });
     });
     $$(".pieza input", w).forEach((i) => i.addEventListener("change", upd));
-    $$(".tela", w).forEach((b) => b.addEventListener("click", () => { $$(".tela", w).forEach((x) => x.classList.toggle("on", x === b)); tela = b.dataset.t; telaImg = b.dataset.img; vis.style.opacity = 0; setTimeout(() => { vis.src = img(b.dataset.img); vis.style.opacity = 1; }, 250); upd(); }));
+    $$(".tela", w).forEach((b) => b.addEventListener("click", () => { if (b.classList.contains("agotado")) { notaTela.innerHTML = `<b>La tela «${esc(b.dataset.t)}» no está en stock ahora mismo</b>, así que no se puede elegir. <a target="_blank" rel="noopener" href="${waLink(`¡Hola, Lupe! 🌸\nMe gustaría una canastilla en tela *${b.dataset.t}*, pero veo que no hay stock. ¿Podrías conseguirla o hacerla con otra tela?`)}">Pregúntale a Lupe por WhatsApp</a> si puede conseguirla.`; notaTela.hidden = false; return; } notaTela.hidden = true; $$(".tela", w).forEach((x) => x.classList.toggle("on", x === b)); tela = b.dataset.t; telaImg = b.dataset.img; vis.style.opacity = 0; setTimeout(() => { vis.src = img(b.dataset.img); vis.style.opacity = 1; }, 250); upd(); }));
     upd();
   });
 
@@ -463,20 +471,36 @@
 ¿Qué medidas tiene *${p.nombre}*?`)}">pregúntamelas por WhatsApp</a>`}</p>
       <div class="bloque-estado ${disp ? "" : "pedido"}">${ico(disp ? "caja" : "reloj")}<div>${disp ? "<b>Disponible ya.</b> Está hecho y sale en 24-72 h tras el pago." : `<b>Se teje para ti.</b> Plazo aproximado: ${p.plazo || "a consultar"}.<br><b>Antes de pagar, Lupe confirma contigo que puede hacerlo.</b>`}</div></div>
       <form class="form" id="f-op" novalidate>
-        ${ops.map(([k, v]) => `<div class="campo"><label>${ETQ[k] || k}</label><div class="opciones-radio">${v.map((x) => `<label><input type="radio" name="op-${k}" value="${esc(x)}" ${st.opciones[k] === x || v.length === 1 ? "checked" : ""}><span>${esc(x)}</span></label>`).join("")}</div></div>`).join("")}
+        ${ops.map(([k, v]) => `<div class="campo"><label>${ETQ[k] || k}</label><div class="opciones-radio">${v.map((x) => k === "tela" && telaAgotada(x) ? `<label class="agotado" data-ag="${esc(x)}"><input type="radio" name="op-${k}" value="${esc(x)}" disabled><span>${esc(x)} · sin stock</span></label>` : `<label><input type="radio" name="op-${k}" value="${esc(x)}" ${st.opciones[k] === x || v.length === 1 ? "checked" : ""}><span>${esc(x)}</span></label>`).join("")}</div>${k === "tela" ? `<p class="aviso-tela" hidden></p>` : ""}</div>`).join("")}
         <div class="campo"><label>Cantidad</label><div class="cantidad"><button type="button" data-d="-1" aria-label="Menos">−</button><input id="cant" type="number" min="1" max="99" value="${st.cantidad}" aria-label="Cantidad"><button type="button" data-d="1" aria-label="Más">+</button></div></div>
         <details class="detalle-extra" ${st.perso ? "open" : ""}><summary>${p.personalizable ? "Cuéntame cómo la quieres" : "¿Algún detalle o personalización?"} <span class="opc">(opcional)</span></summary><textarea id="perso" placeholder="${p.personalizable ? "Colores, fecha del evento… Las fotos me las mandas luego por WhatsApp." : "Un color distinto, para cuándo lo necesitas…"}">${esc(st.perso || "")}</textarea></details>
         <div class="total"><span>Precio orientativo</span><strong id="t-op">${eur(p.precio * st.cantidad)}</strong></div>
-        <button class="btn btn-primario btn-full" type="submit">Lo quiero · Continuar ${ico("flecha", "fl")}</button>
-        <p class="nota-form" style="text-align:center">${disp ? "Sin registro. Esto es solo una orden de pedido: no queda en firme hasta que se abona." : "<b>No pagues nada todavía.</b> Lupe primero confirma si puede hacerlo y en qué plazo, y solo entonces te dice cómo pagar."}</p>
-        <a class="btn btn-borde btn-full btn-sm" target="_blank" rel="noopener" href="${waLink(`¡Hola, Lupe! 🌸\nTengo una pregunta sobre *${p.nombre}*, que he visto en tu web:\n`)}">${ico("wa")} Prefiero preguntar antes</a>
+        ${disp ? `<button class="btn btn-primario btn-full" type="submit">Lo quiero · Continuar ${ico("flecha", "fl")}</button>
+        <p class="nota-form" style="text-align:center">Sin registro. Esto es solo una orden de pedido: no queda en firme hasta que se abona.</p>
+        <a class="btn btn-borde btn-full btn-sm" target="_blank" rel="noopener" href="${waLink(`¡Hola, Lupe! 🌸\nTengo una pregunta sobre *${p.nombre}*, que he visto en tu web:\n`)}">${ico("wa")} Prefiero preguntar antes</a>`
+        : `<p class="nota-form aviso-encargo"><b>Esta pieza se hace por encargo.</b> Escribe primero a Lupe: ella te confirma si puede hacerla y en qué plazo. <b>Hasta entonces no se puede pedir ni pagar desde aquí.</b></p>
+        <a class="btn btn-wa btn-full" id="preguntar-lupe" target="_blank" rel="noopener" href="${waLink(`¡Hola, Lupe! 🌸\nQuiero preguntarte por *${p.nombre}*, que he visto en tu web:\n`)}">${ico("wa")} Preguntar a Lupe si puede hacerlo</a>
+        <button class="btn btn-full btn-sm btn-bloqueado" type="submit" aria-disabled="true">Lo quiero · Continuar ${ico("flecha", "fl")}</button>`}
       </form>`;
     const cant = $("#cant"), t = $("#t-op");
     const upd = () => { st.cantidad = Math.max(1, Math.min(99, +cant.value || 1)); cant.value = st.cantidad; t.textContent = eur(p.precio * st.cantidad); };
     $$(".cantidad button", modal).forEach((b) => (b.onclick = () => { cant.value = +cant.value + +b.dataset.d; upd(); }));
     cant.oninput = upd;
+    $$("label.agotado", modal).forEach((l) => l.addEventListener("click", (e) => {
+      e.preventDefault();
+      const n = $(".aviso-tela", modal); if (!n) return;
+      n.innerHTML = `<b>La tela «${esc(l.dataset.ag)}» no está en stock ahora mismo</b>, así que no se puede elegir. <a target="_blank" rel="noopener" href="${waLink(`¡Hola, Lupe! 🌸\nMe gusta *${p.nombre}* en la tela *${l.dataset.ag}*, pero veo que no hay stock. ¿Podrías conseguirla o hacerlo con otra tela?`)}">Pregúntale a Lupe por WhatsApp</a> si puede conseguirla.`;
+      n.hidden = false;
+    }));
+    const preg = $("#preguntar-lupe");
+    if (preg) preg.addEventListener("click", () => {
+      const sel = ops.map(([k]) => { const r = $(`input[name="op-${k}"]:checked`, modal); return r ? `• ${ETQ[k] || k}: ${r.value}` : ""; }).filter(Boolean);
+      const det = ($("#perso")?.value || "").trim();
+      preg.href = waLink([`¡Hola, Lupe! 🌸`, `Quiero preguntarte por *${p.nombre}*, que he visto en tu web:`, ...sel, `• Cantidad: ${cant.value}`, ...(det ? [`• Detalles: ${det}`] : []), "", "¿Puedes hacerla y en qué plazo? Todavía no he pagado nada. ¡Gracias! 😊"].join("\n"));
+    });
     $("#f-op").onsubmit = (e) => {
       e.preventDefault();
+      if (!disp) { toast("Esta pieza es por encargo: escribe primero a Lupe para que confirme si puede hacerla. Aún no se puede pedir ni pagar."); return; }
       for (const [k] of ops) { const r = $(`input[name="op-${k}"]:checked`, modal); if (!r) { toast(`Elige ${k === "talla" ? "una talla" : k === "piezas" ? "las piezas" : k === "tela" ? "una tela" : k === "cuna" ? "la altura de la cuña" : "un " + (ETQ[k] || k).toLowerCase()}`); $(`input[name="op-${k}"]`, modal).closest(".campo").scrollIntoView({ behavior: "smooth", block: "center" }); return; } st.opciones[k] = r.value; }
       st.perso = $("#perso").value.trim(); pDatos();
     };

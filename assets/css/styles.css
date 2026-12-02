@@ -1181,3 +1181,20 @@ body.bloqueado .fr-dock,body.bloqueado .fr-burbuja{opacity:0;pointer-events:none
 .aviso-firme{background:#FFF4DC;border:1.5px solid #E3A33B;border-radius:14px;padding:12px 14px;margin:0 0 16px;font-size:.88rem;line-height:1.45;color:var(--tinta)}
 .aviso-firme b{color:#8A5A00}
 .medidas{margin:-4px 0 14px;font-size:.92rem;color:var(--tinta-suave)}.medidas b{color:var(--tinta)}.medidas a{color:var(--peonia-osc);text-decoration:underline}
+
+/* Piezas por encargo: botón de pedir bloqueado, WhatsApp destacado */
+.aviso-encargo{text-align:center;background:#EAF7EF;border:1.5px solid #6CC38D;border-radius:14px;padding:12px 14px;margin:0 0 4px;font-size:.9rem;line-height:1.45;color:var(--tinta)}
+.btn-bloqueado{--bg:#E4DEDB;--fg:#8B8083;box-shadow:none!important;cursor:not-allowed;opacity:.85}
+.btn-bloqueado:hover{--bg:#E4DEDB;transform:none!important;box-shadow:none!important}
+
+/* Telas sin stock: en gris, no seleccionables, invitan a preguntar */
+.opciones-radio label.agotado{cursor:not-allowed}
+.opciones-radio label.agotado span{background:#EEE9E6;color:#A39A9D;border-style:dashed;text-decoration:line-through;text-decoration-thickness:1px}
+.opciones-radio label.agotado span:hover{border-color:rgba(43,34,38,.15)}
+.tela.agotado{cursor:not-allowed;color:#A39A9D}
+.tela.agotado i{filter:grayscale(1);opacity:.45}
+.tela.agotado:hover i{transform:none}
+.tela.agotado::after{content:"sin stock";font-size:.62rem;font-weight:600;color:#A39A9D}
+.aviso-tela{flex-basis:100%;margin:8px 0 0;background:#EAF7EF;border:1.5px solid #6CC38D;border-radius:12px;padding:10px 12px;font-size:.88rem;line-height:1.45;color:var(--tinta)}
+.aviso-tela[hidden]{display:none}
+.aviso-tela a{color:#157A3E;font-weight:700;text-decoration:underline}
