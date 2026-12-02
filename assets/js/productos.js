@@ -101,7 +101,7 @@ const PRODUCTOS = [
     imgs: ["alpargata-negra-2", "alpargata-negra-detalle", "alpargatas-verde-negro"],
     desc: "Negra, básica y elegante. Con cuña o plana, tú eliges.",
     detalles: ["Cuña o plana", "Del 35 al 42"], opciones: { cuna: ["3 cm", "5 cm"], talla: ["35","36","37","38","39","40","41","42"], color: ["Negro","Verde","Otro (dímelo)"] } },
-  { id: "zapatillas-casa", nombre: "Zapatillas de casa de ganchillo", cat: "alpargatas", precio: 25, estado: "pedido", plazo: "1-2 semanas",
+  { id: "zapatillas-casa", nombre: "Zapatillas de casa de ganchillo", cat: "alpargatas", precio: 25, estado: "pedido", plazo: "2 semanas",
     imgs: ["zapatillas-casa-crudo", "zapatillas-casa-verde"],
     desc: "Calentitas, suaves y bonitas. Para estar en casa como te mereces.",
     detalles: ["Algodón grueso", "Del 35 al 42"], opciones: { talla: ["35","36","37","38","39","40","41","42"], color: ["Crudo","Verde","Otro (dímelo)"] } },
