@@ -24,6 +24,8 @@
   const store = { get: (k, s = localStorage) => { try { return s.getItem(k); } catch { return null; } }, set: (k, v, s = localStorage) => { try { s.setItem(k, v); } catch {} } };
   const normT = (t) => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const telaAgotada = (n) => (LUPI.telasAgotadas || []).some((t) => normT(t) === normT(n));
+  // Precio según la opción elegida (p.variantes = { opcion: "piezas", precios: { "Solo conejita": 28, ... } }); si no, el precio base
+  const precioDe = (p, o) => { const v = p.variantes, k = v && o && o[v.opcion]; return (v && v.precios[k]) || p.precio; };
   const waLink = (t) => `https://wa.me/${LUPI.whatsapp}?text=${encodeURIComponent(t)}`;
   root.classList.add("has-js");
 
@@ -360,7 +362,7 @@
       ella: { bajo: ["pendientes-macrame", "neceser-vichy", "monedero"], medio: ["tote-triangulos", "alpargata-cuna", "collar-macrame"], alto: ["chal-algodon", "chal-cuquillo", "chal-buganvilla"] },
       casa: { bajo: ["virgencita", "funda-libro", "abeja"], medio: ["espejo-macrame", "cojin-macrame", "belen"], alto: ["espejo-macrame", "belen", "jirafa"] },
       personajes: { bajo: ["pelotas-personajes", "mantita-monstruos", "hp-sonajeros"], medio: ["stitch", "hp-munecos", "miercoles"], alto: ["hp-munecos", "spiderman", "malefica"] },
-      evento: { bajo: ["leones", "pendientes-macrame", "virgencita"], medio: ["alpargata-novia", "chal-buganvilla", "collar-macrame"], alto: ["chal-cuquillo", "muneca-comunion", "muneca-flamenca"] },
+      evento: { bajo: ["abeja", "pendientes-macrame", "virgencita"], medio: ["alpargata-novia", "chal-buganvilla", "collar-macrame"], alto: ["chal-cuquillo", "muneca-comunion", "jirafa"] },
     };
     const r = [];
     const paso = (i) => {
@@ -398,7 +400,7 @@
   $$("[data-talla]").forEach((w) => {
     const r = $("input[type=range]", w), out = $(".talla-grande span", w), cm = $(".cm", w), pie = $(".pie-fill", w), cta = $(".cta-talla", w);
     const upd = () => {
-      const v = +r.value, t = Math.max(35, Math.min(42, Math.round((v + 1.5) * 1.5)));
+      const v = +r.value, t = Math.max(36, Math.min(41, Math.round((v + 1.5) * 1.5)));
       out.textContent = t; cm.textContent = v.toFixed(1).replace(".", ",");
       pie.style.transform = `scaleY(${0.78 + (v - 21) / 30})`;
       $$("td[data-t]", w).forEach((td) => td.classList.toggle("on", +td.dataset.t === t));
@@ -483,9 +485,11 @@
         <button class="btn btn-full btn-sm btn-bloqueado" type="submit" aria-disabled="true">Lo quiero · Continuar ${ico("flecha", "fl")}</button>`}
       </form>`;
     const cant = $("#cant"), t = $("#t-op");
-    const upd = () => { st.cantidad = Math.max(1, Math.min(99, +cant.value || 1)); cant.value = st.cantidad; t.textContent = eur(p.precio * st.cantidad); };
+    const selOps = () => Object.fromEntries(ops.map(([k]) => [k, $(`input[name="op-${k}"]:checked`, modal)?.value]));
+    const upd = () => { st.cantidad = Math.max(1, Math.min(99, +cant.value || 1)); cant.value = st.cantidad; t.textContent = eur(precioDe(p, selOps()) * st.cantidad); };
     $$(".cantidad button", modal).forEach((b) => (b.onclick = () => { cant.value = +cant.value + +b.dataset.d; upd(); }));
     cant.oninput = upd;
+    if (p.variantes) $$(".opciones-radio input", modal).forEach((r) => r.addEventListener("change", upd));
     $$("label.agotado", modal).forEach((l) => l.addEventListener("click", (e) => {
       e.preventDefault();
       const n = $(".aviso-tela", modal); if (!n) return;
@@ -541,7 +545,7 @@
       "",
       `*${p.nombre}*`,
       ...lineas,
-      `• Precio orientativo: ${eur(p.precio * cantidad)} (${estado})`,
+      `• Precio orientativo: ${eur(precioDe(p, opciones) * cantidad)} (${estado})`,
       ...(c.entrega === "envio" ? [`• Envío: ${eur(LUPI.envioFijo)} (precio fijo)`] : []),
       "",
       "*Mis datos*",
@@ -553,11 +557,11 @@
       "",
       `Referencia del pedido: *${ref}*`,
       "",
-      ...(pagado ? [`✅ *Ya he pagado ${eur(p.precio * cantidad + (c.entrega === "envio" ? LUPI.envioFijo : 0))} por Bizum* (${c.entrega === "envio" ? `incluye ${eur(LUPI.envioFijo)} de envío` : "recogida en Cádiz"}) con esa referencia en el concepto.`, "¡Muchas gracias! 😊"] : [...(p.estado === "disponible" ? ["Sé que esto es solo una orden de pedido y que no queda en firme hasta que lo pague.", "¿Me confirmas que está disponible y me pasas los datos para pagar? ¡Muchas gracias! 😊"] : ["Entiendo que es un encargo: *no he pagado nada* y espero a que me confirmes si puedes hacerlo y en qué plazo.", "Cuando me lo confirmes, te hago el pago. ¡Muchas gracias! 😊"])]),
+      ...(pagado ? [`✅ *Ya he pagado ${eur(precioDe(p, opciones) * cantidad + (c.entrega === "envio" ? LUPI.envioFijo : 0))} por Bizum* (${c.entrega === "envio" ? `incluye ${eur(LUPI.envioFijo)} de envío` : "recogida en Cádiz"}) con esa referencia en el concepto.`, "¡Muchas gracias! 😊"] : [...(p.estado === "disponible" ? ["Sé que esto es solo una orden de pedido y que no queda en firme hasta que lo pague.", "¿Me confirmas que está disponible y me pasas los datos para pagar? ¡Muchas gracias! 😊"] : ["Entiendo que es un encargo: *no he pagado nada* y espero a que me confirmes si puedes hacerlo y en qué plazo.", "Cuando me lo confirmes, te hago el pago. ¡Muchas gracias! 😊"])]),
     ].join("\n");
   };
   function pResumen() {
-    const { p, cantidad, opciones, cliente: c, ref } = st, envio = c.entrega === "envio" ? LUPI.envioFijo : 0, base = p.precio * cantidad;
+    const { p, cantidad, opciones, cliente: c, ref } = st, envio = c.entrega === "envio" ? LUPI.envioFijo : 0, base = precioDe(p, opciones) * cantidad;
     const directo = !!LUPI.pagoDirecto && p.estado === "disponible" && c.pago === "Bizum";
     if (directo) store.set("lupi-pendiente", JSON.stringify({ id: p.id, cantidad, opciones, perso: st.perso, cliente: c, ref, t: Date.now() }));
     $(".modal-info", modal).innerHTML = `${barra(3)}<span class="etiqueta">Paso 3 de 3 · Enviar pedido</span><h2 style="font-size:1.9rem">Revisa y envía</h2>
@@ -578,9 +582,9 @@
     $("#enviar-wa").addEventListener("click", () => fin("WhatsApp")); $("#enviar-mail").addEventListener("click", () => fin("email"));
   }
   function pExito(canal) {
-    const { ref, cliente: c, p, cantidad } = st;
+    const { ref, cliente: c, p, cantidad, opciones } = st;
     const directo = !!LUPI.pagoDirecto && p.estado === "disponible" && c.pago === "Bizum";
-    const total = eur(p.precio * cantidad + (c.entrega === "envio" ? LUPI.envioFijo : 0));
+    const total = eur(precioDe(p, opciones) * cantidad + (c.entrega === "envio" ? LUPI.envioFijo : 0));
     const salida = c.entrega === "envio" ? "Tu pieza sale hacia tu casa en 24-72 h." : "Lupe te avisa para que la recojas en Cádiz.";
     const pasos = directo
       ? [`Lupe comprueba que le ha llegado tu Bizum de <strong>${total}</strong> con la referencia <span class="ref-pedido">${ref}</span> y te lo confirma por WhatsApp (normalmente esa misma tarde).`, "Con el pago confirmado, <strong>tu pedido queda en firme</strong> y ella prepara tu pieza.", salida]
