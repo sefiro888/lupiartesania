@@ -296,7 +296,7 @@
         <span class="insignia ${disp ? "" : "pedido"}">${disp ? "Disponible ya" : "Bajo pedido"}</span>
         ${p.personalizable ? '<span class="insignia-perso">Personalizable</span>' : ""}
         <img src="${mini(p.imgs[0])}" alt="${esc(p.nombre)}" loading="lazy" decoding="async" width="520" height="650">
-        ${p.imgs[1] ? `<img class="alt" src="${mini(p.imgs[1])}" alt="" loading="lazy" decoding="async">` : ""}
+        ${p.imgs[1] && p.cat !== "navidad" ? `<img class="alt" src="${mini(p.imgs[1])}" alt="" loading="lazy" decoding="async">` : ""}
         <span class="ver-rapido">Ver detalles</span>
       </button>
       <div class="prod-cuerpo">
