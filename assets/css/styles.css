@@ -1198,3 +1198,11 @@ body.bloqueado .fr-dock,body.bloqueado .fr-burbuja{opacity:0;pointer-events:none
 .aviso-tela{flex-basis:100%;margin:8px 0 0;background:#EAF7EF;border:1.5px solid #6CC38D;border-radius:12px;padding:10px 12px;font-size:.88rem;line-height:1.45;color:var(--tinta)}
 .aviso-tela[hidden]{display:none}
 .aviso-tela a{color:#157A3E;font-weight:700;text-decoration:underline}
+
+/* ---------- Cabecera con foto apaisada (Navidad) ---------- */
+.hero-ancho .wrap{grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:44px}
+.marco-ancho{position:relative;width:100%;aspect-ratio:16/9;border-radius:32px;overflow:hidden;box-shadow:var(--sombra-alta);transform:translateY(calc(var(--py,0) * -1px))}
+.marco-ancho img{width:100%;height:100%;object-fit:cover;display:block}
+.marco-ancho::after{content:"";position:absolute;inset:12px;border:2px dashed rgba(255,255,255,.75);border-radius:22px;pointer-events:none}
+@media (max-width:1080px){.hero-ancho .wrap{grid-template-columns:1fr;gap:30px}.hero-ancho .hp-media{order:-1}}
+@media (max-width:760px){.marco-ancho{border-radius:22px}.marco-ancho::after{inset:8px;border-radius:15px}}
