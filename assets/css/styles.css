@@ -1206,3 +1206,17 @@ body.bloqueado .fr-dock,body.bloqueado .fr-burbuja{opacity:0;pointer-events:none
 .marco-ancho::after{content:"";position:absolute;inset:12px;border:2px dashed rgba(255,255,255,.75);border-radius:22px;pointer-events:none}
 @media (max-width:1080px){.hero-ancho .wrap{grid-template-columns:1fr;gap:30px}.hero-ancho .hp-media{order:-1}}
 @media (max-width:760px){.marco-ancho{border-radius:22px}.marco-ancho::after{inset:8px;border-radius:15px}}
+
+/* ---------- Aviso: ver telas antes de elegir (canastilla) ---------- */
+.aviso-telas{display:flex;gap:12px;align-items:flex-start;background:#EAF7EF;border:1.5px solid #6CC38D;border-radius:16px;padding:14px 16px;margin:4px 0 18px;font-size:.92rem;line-height:1.5;color:var(--tinta)}
+.aviso-telas svg{width:22px;height:22px;flex:none;color:#25A55F;margin-top:2px}
+.aviso-telas p{margin:0}
+.aviso-telas a{font-weight:600;color:#1E7D48;white-space:nowrap}
+
+/* ---------- Ficha: lista de detalles ---------- */
+.ficha-detalles{list-style:none;margin:-4px 0 16px;padding:0;display:grid;gap:5px;font-size:.9rem;color:var(--tinta-suave)}
+.ficha-detalles li{position:relative;padding-left:18px;line-height:1.45}
+.ficha-detalles li::before{content:"✿";position:absolute;left:0;top:0;color:var(--peonia);font-size:.8rem}
+
+/* ---------- Tarjeta sin precio "desde" (canastilla a tu gusto) ---------- */
+.prod .precio-libre{font-size:1.05rem;line-height:1.2}

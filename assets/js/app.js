@@ -304,7 +304,7 @@
         <h3 data-abrir="${p.id}">${esc(p.nombre)}</h3>
         <p class="plazo">${ico(disp ? "caja" : "reloj")}${disp ? "Sale en 24-72 h" : `Se teje para ti · ${p.plazo || "a consultar"}`}</p>
         <div class="prod-pie">
-          <div class="precio"><small>desde</small>${eur(p.precio)}</div>
+          ${p.irA ? `<div class="precio precio-libre"><small>precio</small>según piezas</div>` : `<div class="precio"><small>desde</small>${eur(p.precio)}</div>`}
           <button class="btn btn-primario btn-sm btn-lo-quiero" data-pedir="${p.id}" aria-label="${p.irA ? "Armar" : "Lo quiero"}: ${esc(p.nombre)}">${p.irA ? "Arma la tuya" : "Lo quiero"}</button>
         </div>
       </div>
@@ -358,11 +358,11 @@
       { q: "¿Cuánto te quieres gastar?", o: [["bajo", "🌱", "Hasta 25 €", "Un detalle bonito"], ["medio", "🌷", "25 – 50 €", "Un regalo especial"], ["alto", "🌸", "Más de 50 €", "Un regalo inolvidable"]] },
     ];
     const MAPA = {
-      bebe: { bajo: ["botitas-bebe", "pelota-montessori", "pulpito"], medio: ["dormilon", "set-osito", "conejitas"], alto: ["canastilla", "cesta-regalo", "nido-bebe"] },
-      ella: { bajo: ["pendientes-macrame", "neceser-vichy", "monedero"], medio: ["tote-triangulos", "alpargata-cuna", "collar-macrame"], alto: ["chal-algodon", "chal-cuquillo", "chal-buganvilla"] },
-      casa: { bajo: ["virgencita", "funda-libro", "abeja"], medio: ["espejo-macrame", "cojin-macrame", "pastor-ovejas"], alto: ["espejo-macrame", "nacimiento", "jirafa"] },
-      personajes: { bajo: ["pelotas-personajes", "mantita-monstruos", "hp-sonajeros"], medio: ["stitch", "hp-munecos", "miercoles"], alto: ["hp-munecos", "spiderman", "malefica"] },
-      evento: { bajo: ["abeja", "pendientes-macrame", "virgencita"], medio: ["alpargata-novia", "chal-buganvilla", "collar-macrame"], alto: ["chal-cuquillo", "muneca-comunion", "jirafa"] },
+      bebe: { bajo: ["botitas-bebe", "pelota-montessori", "pulpito"], medio: ["dormilon", "osito-sonajero-bebe", "conejitas"], alto: ["canastilla", "nido-bebe", "osito-sonajero-bebe"] },
+      ella: { bajo: ["neceser-vichy", "funda-libro", "virgencita"], medio: ["tote-triangulos", "alpargata-cuna", "bolso-ganchillo"], alto: ["chal-algodon", "chal-cuquillo", "chal-buganvilla"] },
+      casa: { bajo: ["virgencita", "angel-anunciador", "abeja"], medio: ["pastor-ovejas", "pozo-pastora", "stitch"], alto: ["nacimiento", "reyes-magos", "jirafa"] },
+      personajes: { bajo: ["hp-sonajeros", "stitch", "pelotas-personajes"], medio: ["stitch", "hp-munecos", "miercoles"], alto: ["hp-munecos", "miercoles", "stitch"] },
+      evento: { bajo: ["abeja", "virgencita", "neceser-vichy"], medio: ["alpargata-novia", "chal-buganvilla", "alpargata-cuna"], alto: ["chal-cuquillo", "muneca-comunion", "jirafa"] },
     };
     const r = [];
     const paso = (i) => {
@@ -430,7 +430,7 @@
       if (!sel.length) { toast("Marca al menos una pieza"); return; }
       window.LUPI_abrir({ id: "canastilla-medida", virtual: true, nombre: "Canastilla a medida", cat: "bebe", precio: sum, estado: "pedido", plazo: "2-3 semanas", imgs: [telaImg], desc: "", detalles: [], opciones: {}, elegidas: { tela, piezas: sel.map((i) => i.value).join(", ") } });
     });
-    $$(".pieza input", w).forEach((i) => i.addEventListener("change", upd));
+    $$(".pieza input", w).forEach((i) => i.addEventListener("change", () => { if (i.checked && i.dataset.grupo) $$(`.pieza input[data-grupo="${i.dataset.grupo}"]`, w).forEach((o) => { if (o !== i) o.checked = false; }); upd(); }));
     $$(".tela", w).forEach((b) => b.addEventListener("click", () => { if (b.classList.contains("agotado")) { notaTela.innerHTML = `<b>La tela «${esc(b.dataset.t)}» no está en stock ahora mismo</b>, así que no se puede elegir. <a target="_blank" rel="noopener" href="${waLink(`¡Hola, Lupe! 🌸\nMe gustaría una canastilla en tela *${b.dataset.t}*, pero veo que no hay stock. ¿Podrías conseguirla o hacerla con otra tela?`)}">Pregúntale a Lupe por WhatsApp</a> si puede conseguirla.`; notaTela.hidden = false; return; } notaTela.hidden = true; $$(".tela", w).forEach((x) => x.classList.toggle("on", x === b)); tela = b.dataset.t; telaImg = b.dataset.img; vis.style.opacity = 0; setTimeout(() => { vis.src = img(b.dataset.img); vis.style.opacity = 1; }, 250); upd(); }));
     upd();
   });
@@ -471,6 +471,7 @@
       <div class="precio"><small>precio desde</small>${eur(p.precio)}</div><p class="desc">${esc(p.desc)}</p>
       <p class="medidas">📏 <b>Medidas:</b> ${medidasDe(p) ? esc(medidasDe(p)) : `<a target="_blank" rel="noopener" href="${waLink(`¡Hola, Lupe! 🌸
 ¿Qué medidas tiene *${p.nombre}*?`)}">pregúntamelas por WhatsApp</a>`}</p>
+      ${(() => { const m = medidasDe(p), ds = (p.detalles || []).filter((d) => d !== m); return ds.length ? `<ul class="ficha-detalles">${ds.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : ""; })()}
       <div class="bloque-estado ${disp ? "" : "pedido"}">${ico(disp ? "caja" : "reloj")}<div>${disp ? "<b>Disponible ya.</b> Está hecho y sale en 24-72 h tras el pago." : `<b>Se teje para ti.</b> Plazo aproximado: ${p.plazo || "a consultar"}.<br><b>Antes de pagar, Lupe confirma contigo que puede hacerlo.</b>`}</div></div>
       <form class="form" id="f-op" novalidate>
         ${ops.map(([k, v]) => `<div class="campo"><label>${ETQ[k] || k}</label><div class="opciones-radio">${v.map((x) => k === "tela" && telaAgotada(x) ? `<label class="agotado" data-ag="${esc(x)}"><input type="radio" name="op-${k}" value="${esc(x)}" disabled><span>${esc(x)} · sin stock</span></label>` : `<label><input type="radio" name="op-${k}" value="${esc(x)}" ${st.opciones[k] === x || v.length === 1 ? "checked" : ""}><span>${esc(x)}</span></label>`).join("")}</div>${k === "tela" ? `<p class="aviso-tela" hidden></p>` : ""}</div>`).join("")}
