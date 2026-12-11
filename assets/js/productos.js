@@ -168,7 +168,7 @@ const PRODUCTOS = [
   { id: "bolso-cuadros", nombre: "Bolso de viaje de cuadros", cat: "bolsos", precio: 38, estado: "disponible",
     imgs: ["bolso-cuadros-azul", "bolso-cuadros-puesto", "bolso-cuadros-abierto", "bolso-cuadros-interior"], desc: "Amplio, con bolsillo exterior y bandolera. Para la piscina, el gimnasio o una escapada.", detalles: ["Asas y bandolera"], opciones: {} },
   { id: "bolsa-toalla", nombre: "Bolsa de tela toalla", cat: "bolsos", precio: 35, estado: "disponible",
-    imgs: ["bolsa-toalla", "bolso-rayas"], desc: "Amplio, con bolsillo exterior y bandolera. Para la piscina, el gimnasio o una escapada.",
+    imgs: ["bolsa-toalla", "bolsa-toalla-2"], desc: "Amplio, con bolsillo exterior y bandolera. Para la piscina, el gimnasio o una escapada.",
     medidas: "Aprox. 42 cm de largo, 34 cm de alto y 14 cm de fondo", detalles: ["Tela de toalla", "Bolsillo exterior con cremallera"], opciones: {} },
   { id: "set-volantes", nombre: "Funda portátil con estuche", cat: "bolsos", precio: 15, estado: "disponible",
     imgs: ["set-volantes-mostaza"], desc: "Funda para tu ordenador, acolchada para protegerlo mejor, con bolsillo con cremallera bajo el volante. Y su estuche a juego.",
