@@ -359,7 +359,7 @@
     ];
     const MAPA = {
       bebe: { bajo: ["botitas-bebe", "pelota-montessori", "pulpito"], medio: ["dormilon", "osito-sonajero-bebe", "conejitas"], alto: ["canastilla", "nido-bebe", "osito-sonajero-bebe"] },
-      ella: { bajo: ["neceser-vichy", "funda-libro", "virgencita"], medio: ["tote-triangulos", "alpargata-cuna", "bolso-ganchillo"], alto: ["chal-algodon", "chal-cuquillo", "chal-buganvilla"] },
+      ella: { bajo: ["neceser-vichy", "funda-libro", "virgencita"], medio: ["tote-triangulos", "alpargata-cuna", "bolsa-toalla"], alto: ["chal-algodon", "chal-cuquillo", "chal-buganvilla"] },
       casa: { bajo: ["virgencita", "angel-anunciador", "abeja"], medio: ["pastor-ovejas", "pozo-pastora", "stitch"], alto: ["nacimiento", "reyes-magos", "jirafa"] },
       personajes: { bajo: ["hp-sonajeros", "stitch", "pelotas-personajes"], medio: ["stitch", "hp-munecos", "miercoles"], alto: ["hp-munecos", "miercoles", "stitch"] },
       evento: { bajo: ["abeja", "virgencita", "neceser-vichy"], medio: ["alpargata-novia", "chal-buganvilla", "alpargata-cuna"], alto: ["chal-cuquillo", "muneca-comunion", "jirafa"] },
