@@ -29,29 +29,7 @@
   const waLink = (t) => `https://wa.me/${LUPI.whatsapp}?text=${encodeURIComponent(t)}`;
   root.classList.add("has-js");
 
-  /* ---------------- paletas de color ---------------- */
-  const TEMAS = [
-    { id: "", nombre: "Peonía (original)", c: "linear-gradient(135deg,#D6456E 50%,#2F6B4F 50%)", meta: "#FBF6F1" },
-    { id: "lavanda", nombre: "Lavanda y menta", c: "linear-gradient(135deg,#7B5CC4 50%,#2E6F6A 50%)", meta: "#F8F5FB" },
-    { id: "terracota", nombre: "Terracota y oliva", c: "linear-gradient(135deg,#C4572F 50%,#5C6B2F 50%)", meta: "#FAF3E8" },
-  ];
-  const aplicarTema = (id) => {
-    const t = TEMAS.find((x) => x.id === id) || TEMAS[0];
-    if (t.id) root.dataset.tema = t.id; else delete root.dataset.tema;
-    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t.meta;
-    document.querySelectorAll(".selector-tema button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.id === t.id)));
-    store.set("lupi-tema", t.id);
-  };
-  const selTema = document.createElement("div");
-  selTema.className = "selector-tema"; selTema.setAttribute("role", "group"); selTema.setAttribute("aria-label", "Paleta de color");
-  TEMAS.forEach((t) => {
-    const b = document.createElement("button");
-    b.type = "button"; b.dataset.id = t.id; b.title = t.nombre; b.setAttribute("aria-label", t.nombre); b.style.background = t.c;
-    b.addEventListener("click", () => aplicarTema(t.id));
-    selTema.appendChild(b);
-  });
-  document.body.appendChild(selTema);
-  aplicarTema(store.get("lupi-tema") || "");
+  try { localStorage.removeItem("lupi-tema"); } catch {}
 
   /* ---------------- scroll suave (Lenis) ---------------- */
   let lenis = null;
@@ -322,6 +300,20 @@
     const tog = $(`[data-toggle-para="${g.id}"]`);
     tog?.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; $$("button", tog).forEach((x) => x.classList.toggle("on", x === b)); pinta(b.dataset.e); });
   });
+  /* Fotos completas: el marco toma la proporción real de la imagen (sin recortar cabezas) */
+  const ajustarMarcos = () => {
+    const mov = matchMedia("(max-width:920px)").matches;
+    $$(".ph img, .tinte img, .arco-principal img").forEach((im) => {
+      const poner = () => {
+        if (!im.naturalWidth) return;
+        const r = Math.min(1.91, im.naturalWidth / im.naturalHeight);
+        if (im.closest(".arco-principal")) { if (mov) im.closest(".arco").style.aspectRatio = String(Math.max(0.75, Math.min(1, r))); }
+        else im.parentNode.style.aspectRatio = String(r);
+      };
+      poner(); im.addEventListener("load", poner, { once: true });
+    });
+  };
+  ajustarMarcos(); addEventListener("resize", ajustarMarcos);
   prepararCarriles();
 
   /* ---------------- catálogo completo ---------------- */
@@ -455,8 +447,8 @@
     st = { p, cantidad: 1, opciones: {}, ref: refPedido() };
     history.replaceState(null, "", `${location.pathname}${location.search}#p=${p.id}`);
     const g = $(".galeria", modal);
-    g.innerHTML = `<div class="galeria-principal"><img src="${img(p.imgs[0])}" alt="${esc(p.nombre)}"></div>${p.imgs.length > 1 ? `<div class="miniaturas">${p.imgs.map((n, i) => `<button class="${i ? "" : "on"}" data-i="${n}" aria-label="Foto ${i + 1}"><img src="${mini(n)}" alt="" decoding="async"></button>`).join("")}</div>` : ""}`;
-    $$(".miniaturas button", g).forEach((b) => (b.onclick = () => { const im = $(".galeria-principal img", g); im.src = img(b.dataset.i); im.style.animation = "none"; void im.offsetWidth; im.style.animation = ""; $$(".miniaturas button", g).forEach((x) => x.classList.toggle("on", x === b)); }));
+    g.innerHTML = `<div class="galeria-principal" style="--fondo:url(${img(p.imgs[0])})"><img src="${img(p.imgs[0])}" alt="${esc(p.nombre)}"></div>${p.imgs.length > 1 ? `<div class="miniaturas">${p.imgs.map((n, i) => `<button class="${i ? "" : "on"}" data-i="${n}" aria-label="Foto ${i + 1}"><img src="${mini(n)}" alt="" decoding="async"></button>`).join("")}</div>` : ""}`;
+    $$(".miniaturas button", g).forEach((b) => (b.onclick = () => { const im = $(".galeria-principal img", g); im.src = img(b.dataset.i); im.parentNode.style.setProperty("--fondo", `url(${img(b.dataset.i)})`); im.style.animation = "none"; void im.offsetWidth; im.style.animation = ""; $$(".miniaturas button", g).forEach((x) => x.classList.toggle("on", x === b)); }));
     modal.classList.add("abierto"); bloquear(true);
     if (p.virtual) { st.opciones = p.elegidas; pDatos(); } else directo ? pOpciones() : pFicha();
     $(".modal-caja", modal).scrollTop = 0;
