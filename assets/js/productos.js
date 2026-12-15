@@ -162,7 +162,7 @@ const PRODUCTOS = [
 
 
   /* ---------- BOLSOS ---------- */
-  { id: "bolso-cuadros", nombre: "Bolso de viaje de cuadros", cat: "bolsos", precio: 38, estado: "disponible",
+  { id: "bolso-cuadros", nombre: "Bolso de viaje de cuadros", cat: "bolsos", precio: 45, estado: "disponible",
     imgs: ["bolso-cuadros-azul", "bolso-cuadros-puesto", "bolso-cuadros-abierto", "bolso-cuadros-interior"], desc: "Amplio, con bolsillo exterior y bandolera. Para la piscina, el gimnasio o una escapada.", detalles: ["Asas y bandolera"], opciones: {} },
   { id: "bolsa-toalla", nombre: "Bolsa de tela toalla", cat: "bolsos", precio: 35, estado: "disponible",
     imgs: ["bolsa-toalla", "bolsa-toalla-2"], desc: "Amplio, con bolsillo exterior y bandolera. Para la piscina, el gimnasio o una escapada.",
