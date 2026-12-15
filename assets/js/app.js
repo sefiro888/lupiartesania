@@ -431,7 +431,6 @@
   let modal, st = {};
   const refPedido = () => { const d = new Date(); return `LUPI-${String(d.getDate()).padStart(2, "0")}${String(d.getMonth() + 1).padStart(2, "0")}-${Math.random().toString(36).slice(2, 5).toUpperCase()}`; };
   const mailto = (a, t) => `mailto:${LUPI.email}?subject=${encodeURIComponent(a)}&body=${encodeURIComponent(t)}`;
-  const enviarCorreo = async (asunto, texto, datos) => { if (!LUPI.formEndpoint) return; try { await fetch(LUPI.formEndpoint, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ subject: asunto, message: texto, ...datos }) }); } catch {} };
   const crearModal = () => {
     modal = document.createElement("div"); modal.className = "modal"; modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true"); modal.setAttribute("data-lenis-prevent", "");
     modal.innerHTML = `<div class="modal-fondo"></div><div class="modal-caja"><button class="modal-cerrar" aria-label="Cerrar">×</button><div class="modal-grid"><div class="galeria"></div><div class="modal-info"></div></div></div>`;
@@ -513,7 +512,7 @@
         <div class="campo"><label>Entrega</label><div class="opciones-radio"><label><input type="radio" name="entrega" value="envio" ${d.entrega !== "recogida" ? "checked" : ""}><span>📦 Envío a casa</span></label><label><input type="radio" name="entrega" value="recogida" ${d.entrega === "recogida" ? "checked" : ""}><span>🤝 Recojo en Cádiz</span></label></div></div>
         <div id="bloque-dir" class="form"><div class="campo"><label for="c-dir">Dirección</label><input id="c-dir" autocomplete="street-address" value="${esc(d.dir)}" placeholder="Calle, número, piso"></div>
           <div class="form-2"><div class="campo"><label for="c-cp">Código postal</label><input id="c-cp" autocomplete="postal-code" inputmode="numeric" value="${esc(d.cp)}" placeholder="11000"></div><div class="campo"><label for="c-ciudad">Población</label><input id="c-ciudad" autocomplete="address-level2" value="${esc(d.ciudad)}" placeholder="Cádiz"></div></div></div>
-        <div class="campo"><label>${st.p.estado === "disponible" ? "¿Cómo prefieres pagar?" : "¿Cómo prefieres pagar? <span class=\"opc\">(solo cuando Lupe te lo confirme)</span>"}</label><div class="opciones-radio"><label><input type="radio" name="pago" value="Bizum" ${d.pago !== "Transferencia" ? "checked" : ""}><span>Bizum</span></label><label><input type="radio" name="pago" value="Transferencia" ${d.pago === "Transferencia" ? "checked" : ""}><span>Transferencia</span></label></div></div>
+        <div class="campo"><label>${st.p.estado === "disponible" ? "¿Cómo prefieres pagar?" : "¿Cómo prefieres pagar? <span class=\"opc\">(solo cuando Lupe te lo confirme)</span>"}</label><div class="opciones-radio"><label><input type="radio" name="pago" value="Bizum" checked><span>Bizum</span></label></div></div>
         <label style="display:flex;gap:10px;align-items:flex-start;font-size:.86rem;color:var(--tinta-suave)"><input type="checkbox" required style="margin-top:4px;accent-color:var(--peonia)"> Acepto que Lupiartesanía use estos datos solo para gestionar mi pedido.</label>
         <button class="btn btn-primario btn-full" type="submit">Revisar pedido ${ico("flecha", "fl")}</button><button class="btn btn-borde btn-full btn-sm" type="button" id="volver">← Atrás</button></form>`;
     const dir = $("#bloque-dir");
@@ -566,13 +565,12 @@
       ${directo ? `<div class="pago-directo"><span class="etiqueta">Pago directo por Bizum</span><p>Esta pieza está <b>lista para enviar</b>. Haz el Bizum y avisa a Lupe:</p>
         <dl><dt>Bizum al</dt><dd><b>${LUPI.bizum.replace(/(\d{3})(\d{2})(\d{2})(\d{2})/, "$1 $2 $3 $4")}</b></dd><dt>Importe</dt><dd><b>${eur(base + envio)}</b>${envio ? ` <small>(incluye ${eur(envio)} de envío)</small>` : ""}</dd><dt>Concepto</dt><dd><span class="ref-pedido">${ref}</span> <button type="button" class="copiar-ref" id="copiar-ref">Copiar</button></dd></dl>
         <small class="pd-aviso">📲 Haz el Bizum y <b>vuelve aquí</b> para pulsar el botón verde. Si te pierdes o cierras esta página, tu pedido queda guardado en este móvil, o escribe a <a href="${waLink(`¡Hola, Lupe! He hecho un Bizum con la referencia ${ref}`)}" target="_blank" rel="noopener">Lupe por WhatsApp</a> con tu referencia.</small></div>` : `<p class="nota-form" style="margin:14px 0 18px">${p.estado === "disponible" ? "Todavía <b>no pagas nada</b>. Lupe revisa tu pedido y te confirma los datos para el pago." : "Esta pieza se hace por encargo, así que <b>no hay que pagar nada ahora</b>. Lupe primero confirma contigo si puede hacerla y en qué plazo, y <b>solo entonces</b> te pasa los datos para pagar."}</p>`}
-      <a class="btn btn-wa btn-full" id="enviar-wa" target="_blank" rel="noopener" href="${waLink(texto(directo))}">${ico("wa")} ${directo ? "Ya he pagado · avisar a Lupe" : "Enviar pedido por WhatsApp"}</a>
-      <a class="btn btn-borde btn-full btn-sm" style="margin-top:10px" id="enviar-mail" href="${mailto(`Pedido ${ref} · ${p.nombre}`, texto(directo).replace(/\*/g, ""))}">${ico("mail")} Prefiero enviarlo por email</a>
+      <a class="btn btn-wa btn-full" id="enviar-wa" target="_blank" rel="noopener" href="${waLink(texto(directo))}">${ico("wa")} ${directo ? "Ya he pagado · avisar a Lupe" : "Enviar pedido por WhatsApp"}</a>
       <button class="btn btn-borde btn-full btn-sm" style="margin-top:10px" type="button" id="volver">← Modificar datos</button>`;
     $("#volver").onclick = pDatos;
     const cr = $("#copiar-ref"); if (cr) cr.onclick = () => { navigator.clipboard?.writeText(ref); cr.textContent = "¡Copiado!"; };
-    const fin = (canal) => { quitarPendiente(); enviarCorreo(`Pedido ${ref} · ${p.nombre}`, texto(directo).replace(/\*/g, ""), { ref, canal, ...c }); setTimeout(() => pExito(canal), 400); };
-    $("#enviar-wa").addEventListener("click", () => fin("WhatsApp")); $("#enviar-mail").addEventListener("click", () => fin("email"));
+    const fin = (canal) => { quitarPendiente(); setTimeout(() => pExito(canal), 400); };
+    $("#enviar-wa").addEventListener("click", () => fin("WhatsApp"));
   }
   function pExito(canal) {
     const { ref, cliente: c, p, cantidad, opciones } = st;
@@ -590,8 +588,8 @@
     $(".modal-info", modal).innerHTML = `<div class="exito"><div class="circulo">${ico("check")}</div><span class="script" style="font-size:3rem">¡Gracias, ${esc(c.nombre.split(" ")[0])}!</span>
       <h2 style="font-size:1.6rem;margin-top:.4em">${directo ? "Tu aviso de pago" : "Tu orden de pedido"} <span class="ref-pedido">${ref}</span> va camino de Lupe</h2>
       <div class="aviso-firme">${aviso}</div>
-      <p class="desc">¿No se abrió ${canal === "WhatsApp" ? "WhatsApp" : "tu correo"}? Pulsa aquí y te lo dejo escrito otra vez:</p>
-      ${canal === "WhatsApp" ? `<a class="btn btn-wa btn-full btn-sm" target="_blank" rel="noopener" href="${waLink(texto(directo))}">${ico("wa")} Abrir WhatsApp de nuevo</a>` : `<a class="btn btn-borde btn-full btn-sm" href="${mailto(`Pedido ${ref} · ${p.nombre}`, texto(directo).replace(/\*/g, ""))}">${ico("mail")} Abrir el correo de nuevo</a>`}
+      <p class="desc">¿No se abrió WhatsApp? Pulsa aquí y te lo dejo escrito otra vez:</p>
+      <a class="btn btn-wa btn-full btn-sm" target="_blank" rel="noopener" href="${waLink(texto(directo))}">${ico("wa")} Abrir WhatsApp de nuevo</a>
       <div class="siguiente">${pasos.map((t, k) => `<div style="--k:${k}"><b>${k + 1}</b><span>${t}</span></div>`).join("")}</div>
       <button class="btn btn-primario btn-full" id="seguir">Seguir mirando</button></div>`;
     $("#seguir").onclick = cerrar; confeti();
@@ -635,7 +633,6 @@
       const v = (id) => $("#" + id, fe).value.trim(), tipo = $('input[name="tipo"]:checked', fe)?.value || "Otro", ref = refPedido().replace("LUPI", "ENC");
       const fecha = v("e-fecha") ? v("e-fecha").split("-").reverse().join("/") : "";
       const t = ["¡Hola, Lupe! 🌸", "Me gustaría hacerte un encargo a medida:", "", `*${tipo}*`, `• Mi idea: ${v("e-idea")}`, `• Colores: ${v("e-colores") || "a decidir contigo"}`, `• Lo necesito para: ${fecha || "sin prisa"}`, `• Presupuesto: ${v("e-presu") || "prefiero que me orientes"}`, "", "*Mis datos*", `• Nombre: ${v("e-nombre")}`, `• Móvil: ${v("e-tel")}`, ...(v("e-email") ? [`• Email: ${v("e-email")}`] : []), "", `Referencia: *${ref}*`, "Ahora te mando fotos de referencia por aquí. ¡Gracias! 😊"].join("\n");
-      enviarCorreo(`Encargo ${ref} · ${tipo}`, t.replace(/\*/g, ""), { ref });
       window.open(waLink(t), "_blank", "noopener");
       const ok = $("#encargo-ok"); ok.hidden = false; $(".ref-pedido", ok).textContent = ref; lenis ? lenis.scrollTo(ok, { offset: -200 }) : ok.scrollIntoView({ behavior: "smooth", block: "center" }); confeti();
     };

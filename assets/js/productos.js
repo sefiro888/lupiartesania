@@ -13,16 +13,13 @@ const LUPI = {
   whatsapp: "34661375111",            // sin + ni espacios
   bizum: "661375111",                 // número de Bizum de Lupe, sin espacios
   pagoDirecto: true,                  // piezas "disponible" → se paga por Bizum al momento (false = todo bajo confirmación)
-  email: "pedidos@lupiartesania.es",  // ← CAMBIAR por su correo real
-  // Si se crea una cuenta gratuita en formspree.io o web3forms.com,
-  // pega aquí la URL y los pedidos llegarán además a su correo automáticamente.
-  formEndpoint: "",
+  email: "lcabrera1975@gmail.com",
   instagram: "https://www.instagram.com/lupi_artesania/",
   ciudad: "Cádiz",
   // Telas SIN STOCK (se ven en gris y no se pueden elegir; la clienta es invitada a preguntar por WhatsApp).
   // Escribe aquí el nombre de la tela tal como sale en las opciones. Ejemplo: ["Hojas", "Safari"]
   telasAgotadas: [],
-  envioFijo: 5,                       // coste fijo de envío (€) para cualquier destino; recogida en Cádiz = 0
+  envioFijo: 5.5,                      // coste fijo de envío (€) para cualquier destino; recogida en Cádiz = 0
 };
 
 const CATEGORIAS = [
