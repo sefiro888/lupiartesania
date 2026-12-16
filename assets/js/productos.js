@@ -180,7 +180,7 @@ const PRODUCTOS = [
     detalles: ["Solo funda: 35 €", "Funda y estuche: 47 €", "Puedes elegir telas: concrétalo con Lupe por WhatsApp"],
     opciones: { piezas: ["Solo funda","Funda y estuche"] },
     variantes: { opcion: "piezas", precios: { "Solo funda": 35, "Funda y estuche": 47 } } },
-  { id: "tote-triangulos", nombre: "Tote bag con cremallera", cat: "bolsos", precio: 28, estado: "pedido", plazo: "a consultar",
+  { id: "tote-triangulos", nombre: "Tote bag con cremallera", cat: "bolsos", precio: 28, estado: "pedido", plazo: "1 semana",
     imgs: ["tote-triangulos-3", "tote-triangulos", "tote-triangulos-2"],
     desc: "«Me encanta la tote bag con cremallera, la uso todos los días para ir al trabajo». Forrada, con cierre y asas de lona.",
     detalles: ["Forrada", "Cierre de cremallera"], opciones: { tela: ["Triángulos","Vichy","Flores","Otra (dímelo)"] }, destacado: true },
