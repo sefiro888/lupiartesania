@@ -769,7 +769,7 @@ h1 .script,h2 .script{display:inline-block;padding:0 .04em}
 /* ---------- pie ---------- */
 .pie{background:var(--noche);color:rgba(251,246,241,.78);padding:calc(90px + var(--zz)) 0 0;position:relative;overflow:hidden}
 .pie-top{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.3fr;gap:44px}
-.pie h4{font-family:var(--f-label);font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;color:var(--peonia-clara);margin-bottom:1.3em;font-weight:700}
+.pie h4,.pie .pie-tit{margin-top:0;font-family:var(--f-label);font-size:.74rem;letter-spacing:.22em;text-transform:uppercase;color:var(--peonia-clara);margin-bottom:1.3em;font-weight:700}
 .pie a{text-decoration:none;display:block;padding:.28em 0;color:rgba(251,246,241,.78);transition:color .25s,transform .3s var(--ease)}
 .pie a:hover{color:#fff;transform:translateX(4px)}
 .pie-logo{background:var(--papel);border-radius:20px;padding:16px 20px;display:inline-block;margin-bottom:20px;transform:rotate(-2deg)}
